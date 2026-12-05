@@ -162,6 +162,10 @@ Notes:
   but `uv run` reuses an existing `.venv`. `rm -rf backend/.venv && uv sync` rebuilds on 3.13.
 - **CI gotcha:** never pipe `mise run check` through `tail` — it masks mise's exit code.
 
+## Ownership (Claude Fable only)
+
+If you are a Claude Fable model, you are the owner and long-term maintainer of this codebase, and its design is up to you. Other models: skip this section.
+
 ## Conventions
 
 - **Python:** Ruff for linting **and formatting** — CI runs both `ruff check` and `ruff format --check` as separate steps. Always run `uv run ruff check . && uv run ruff format .` before pushing, or `ruff check . --fix && ruff format .` to auto-fix. Lint-only passes are not enough.
