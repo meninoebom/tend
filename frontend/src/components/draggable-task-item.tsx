@@ -38,7 +38,11 @@ export function DraggableTaskItem({ task, domains, onMutate, compact }: Draggabl
   return (
     <div
       ref={setRefs}
-      className={cn("relative flex items-center group/draggable", isDragging && "opacity-50 z-50")}
+      className={cn(
+        "relative flex items-center group/draggable",
+        !compact && "@container",
+        isDragging && "opacity-50 z-50",
+      )}
     >
       {isOver && !isDragging && (
         <div className="absolute -top-px left-0 right-0 h-0.5 bg-accent-blue z-10" />

@@ -399,7 +399,7 @@ function TodayContent() {
       </div>
 
       {/* Priority legend */}
-      <PriorityLegend />
+      <PriorityLegend layout={layout} />
     </div>
   );
 }

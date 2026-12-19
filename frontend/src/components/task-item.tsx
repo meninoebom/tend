@@ -6,6 +6,7 @@ import type { Task, Domain, SubTask, BucketType } from "@/lib/api-types";
 import { completeTask, createTask, deleteTask, updateTask, setPriority } from "@/lib/api";
 import { formatAge, ageColor, cn } from "@/lib/utils";
 import { DomainPicker } from "@/components/domain-picker";
+import { BUCKETS, MoveMenu } from "@/components/move-menu";
 
 interface SubtaskItemProps {
   child: SubTask;
@@ -119,13 +120,6 @@ function SubtaskItem({ child, onMutate }: SubtaskItemProps) {
   );
 }
 
-const BUCKET_LABELS: Record<BucketType, string> = {
-  today: "Today",
-  soon: "Soon",
-  later: "Later",
-  someday: "Someday",
-};
-
 interface TaskItemProps {
   task: Task;
   domains: Domain[];
@@ -167,6 +161,8 @@ export function TaskItem({ task, domains, onMutate, isMIT, onSetMIT, compact, is
   const noteHasMoreLines = noteLines.length > 1;
   const completedChildren = task.children.filter((c) => c.status === "complete").length;
   const isQ1 = important && urgent;
+  const hasTray = !!onExpand;
+  const canMove = !compact && !isEditing && !isComplete && !isSubtask;
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -280,6 +276,11 @@ export function TaskItem({ task, domains, onMutate, isMIT, onSetMIT, compact, is
       console.error("Failed to delete task:", err);
       setLoading(false);
     }
+  }
+
+  async function moveToBucket(bucket: BucketType) {
+    await updateTask(task.id, { bucket });
+    onMutate();
   }
 
   async function handleToggleImportant() {
@@ -516,6 +517,14 @@ export function TaskItem({ task, domains, onMutate, isMIT, onSetMIT, compact, is
           </button>
         )}
 
+        {canMove && (
+          <MoveMenu
+            currentBucket={task.bucket}
+            onMove={moveToBucket}
+            className={cn("hover-action hidden", hasTray ? "md:inline-flex" : "@lg:inline-flex")}
+          />
+        )}
+
         {/* Add note button (top-level tasks without notes). Text, not the
             sticky-note icon, so that icon only ever means "a note exists". */}
         {!compact && !isEditing && !isComplete && !isSubtask && !hasNote && (
@@ -617,6 +626,14 @@ export function TaskItem({ task, domains, onMutate, isMIT, onSetMIT, compact, is
         )}
       </div>
 
+      {/* Narrow rows with no action tray (Quadrant cells, phones) clip anything
+          at the end of the row, so Move gets its own line there. */}
+      {canMove && !hasTray && (
+        <div className="ml-8 px-3 pb-1.5 -mt-1 @lg:hidden">
+          <MoveMenu currentBucket={task.bucket} onMove={moveToBucket} className="hover-action inline-flex" />
+        </div>
+      )}
+
       {/* Mobile action tray — only renders below md: breakpoint when isExpanded */}
       {!compact && isExpanded && onExpand && (
         <div className="md:hidden border-t border-border/50 bg-bg-hover rounded-b-lg overflow-hidden">
@@ -677,15 +694,12 @@ export function TaskItem({ task, domains, onMutate, isMIT, onSetMIT, compact, is
           {/* Move to bucket */}
           {!isComplete && (
             <div className="flex border-b border-border/30">
-              {(["today", "soon", "later", "someday"] as BucketType[]).map((b) => (
+              {BUCKETS.map(({ value: b, label }) => (
                 <button
                   key={b}
                   onClick={async () => {
                     try {
-                      if (b !== task.bucket) {
-                        await updateTask(task.id, { bucket: b });
-                        onMutate();
-                      }
+                      if (b !== task.bucket) await moveToBucket(b);
                     } catch (err) {
                       console.error("Failed to move task:", err);
                     } finally {
@@ -700,7 +714,7 @@ export function TaskItem({ task, domains, onMutate, isMIT, onSetMIT, compact, is
                       : "text-text-muted hover:text-text-secondary",
                   )}
                 >
-                  {BUCKET_LABELS[b]}
+                  {label}
                 </button>
               ))}
             </div>
