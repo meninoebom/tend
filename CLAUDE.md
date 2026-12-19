@@ -323,7 +323,7 @@ Floating popovers anchored to a row inside `SortableTaskItem` (or any `transform
 1. **Always portal** floating popovers to `document.body` via `createPortal`, position with `fixed` from `getBoundingClientRect()` on the trigger. Bumping `z-index` on absolute-positioned children does nothing here.
 2. **Use a vertical menu (`flex flex-col` + fixed width like `w-[140px]`)**, not a horizontal pill row. Horizontal rows scale with item count and overflow narrow viewports / sidebars / quadrant cards; vertical menus never do.
 
-`domain-picker.tsx` follows this pattern. Mirror it for any new task-row popover.
+`useRowMenu` + `RowMenu` (`components/row-menu.tsx`) implement this pattern; the domain picker and Move menu use them. Use them for any new task-row popover.
 
 ### Capture token grammar
 `lib/parse-capture.ts` is a **pure** function that pulls inline tokens out of a task string: `#domain` (prefix-matched against the user's domains, first match wins), `*` (important — star, like a starred email), `!` (urgent — bang = time pressure), `*!`/`!*` (important+urgent, the "do first" fast-path), `>today|soon|later|someday` (bucket), `~s|~m|~l` (size). Recognized tokens are stripped from the text; unrecognized `#tags` are left verbatim. Only a **standalone** token parses, so trailing punctuation ("Call mom!") stays text. The Tab-picker keys in `task-input.tsx` mirror the grammar (`*` important, `!` urgent) — keep them aligned if the token glyphs ever change. `task-input.tsx` submits on a single Enter (refocuses for rapid-fire; never disables the input) and opens the domain/priority picker on **Tab**, not Enter. The `/capture` PWA share-target page reuses the same parser.

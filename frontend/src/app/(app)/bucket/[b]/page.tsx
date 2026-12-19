@@ -326,7 +326,7 @@ export default function BucketPage() {
       </div>
 
       {/* Priority legend */}
-      <PriorityLegend />
+      <PriorityLegend layout={layout} />
     </div>
   );
 }
